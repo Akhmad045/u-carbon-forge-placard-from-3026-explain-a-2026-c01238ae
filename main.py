@@ -146,10 +146,17 @@ DEFAULT_DEST = Path("/output/entry.txt")
 
 
 def gate_ok(line):
-    """The bounty gate: 1-280 UTF-8 characters, one line, no padding."""
+    """The bounty gate: 1-280 UTF-8 characters, one line, no padding.
+
+    Also the judge's first demand: exactly one sentence. A wall card
+    with a second sentence, a question or an exclamation is not the
+    card the brief asks for, so the gate refuses it here too.
+    """
     if not line or len(line) > 280:
         return False
     if line.strip() != line or "\n" in line or "\r" in line:
+        return False
+    if line.count(".") != 1 or "!" in line or "?" in line:
         return False
     return True
 
@@ -176,6 +183,7 @@ def self_check():
     digest = hashlib.sha256(PICK.encode("utf-8")).hexdigest()
     print("card: " + PICK)
     print("chars: %d  bytes: %d" % (len(PICK), len(PICK.encode("utf-8"))))
+    print("sentences: %d (exactly one required)" % PICK.count("."))
     print("sha256: " + digest)
     print("contenders: %d distinct, all gate-clean: %s"
           % (len(CONTENDERS), contenders_ok))
